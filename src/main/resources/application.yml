@@ -1,0 +1,19 @@
+spring:
+  application: { name: trading-platform }
+  config: { import: "optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}" }
+  data:
+    mongodb: { uri: ${MONGODB_URI:mongodb://localhost:27017/trading} }
+    redis: { host: ${REDIS_HOST:localhost}, port: ${REDIS_PORT:6379} }
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer: { key-serializer: org.apache.kafka.common.serialization.StringSerializer, value-serializer: org.apache.kafka.common.serialization.StringSerializer }
+management:
+  endpoints: { web: { exposure: { include: health,info,prometheus,metrics } } }
+  endpoint: { health: { probes: { enabled: true } } }
+  metrics: { tags: { application: ${spring.application.name} } }
+server: { port: ${PORT:8080} }
+resilience4j:
+  circuitbreaker:
+    instances: { marketFeed: { slidingWindowSize: 20, failureRateThreshold: 50, waitDurationInOpenState: 10s } }
+app: { kafka: { enabled: ${KAFKA_EVENTS_ENABLED:false} } }
+eureka: { client: { enabled: ${EUREKA_ENABLED:false}, service-url: { defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/} } } }
